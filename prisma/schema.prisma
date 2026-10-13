@@ -12,11 +12,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Role {
-  USER
-  ADMIN
-}
-
 enum Tier {
   FREE
   PRO
@@ -35,13 +30,13 @@ model User {
   email           String           @unique
   passwordHash    String
   isActive        Boolean          @default(true)
-  role            Role             @default(USER)
   tier            Tier             @default(FREE)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   deletedAt       DateTime? 
-  refreshTokens    RefreshToken[]
+  refreshTokens   RefreshToken[]
   documents       Document[]
+  roles           UserRole[]
 
   @@index([email])
   @@index([tier])
@@ -70,4 +65,52 @@ model Document {
   @@index([userId])
   @@index([status])
   @@index([userId, status])
+}
+
+model Role {
+  id               String          @id @default(cuid())
+  name             String          @unique
+  description      String?
+  isDefault        Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  users            UserRole[]
+  rolePermissions  RolePermission[]
+}
+
+model Permission {
+  id               String          @id @default(cuid())
+  name             String          @unique
+  description      String?
+  resource         String
+  action           String
+  createdAt        DateTime        @default(now())
+
+  rolePermissions  RolePermission[]
+
+  @@unique([resource, action])
+
+}
+
+model UserRole {
+  userId           String
+  roleId           String
+  assignedAt       DateTime        @default(now())
+  assignedBy       String?
+
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role             Role            @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId            String
+  permissionId      String
+
+  role              Role            @relation(fields: [roleId], references: [id])
+  permission        Permission      @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
 }
