@@ -17,6 +17,12 @@ enum Role {
   ADMIN
 }
 
+enum Tier {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
 enum DocumentStatus {
   PENDING
   PROCESSING
@@ -30,6 +36,7 @@ model User {
   passwordHash    String
   isActive        Boolean          @default(true)
   role            Role             @default(USER)
+  tier            Tier             @default(FREE)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   deletedAt       DateTime? 
@@ -37,6 +44,7 @@ model User {
   documents       Document[]
 
   @@index([email])
+  @@index([tier])
 }
 
 model RefreshToken {
