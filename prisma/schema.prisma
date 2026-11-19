@@ -36,10 +36,12 @@ model User {
   deletedAt       DateTime? 
   refreshTokens   RefreshToken[]
   documents       Document[]
-  roles           UserRole[]
+  roleId          String          
+  role            Role             @relation(fields: [roleId], references: [id])
 
   @@index([email])
   @@index([tier])
+  @@index([roleId])
 }
 
 model RefreshToken {
@@ -75,7 +77,7 @@ model Role {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
-  users            UserRole[]
+  users            User[]
   rolePermissions  RolePermission[]
 }
 
@@ -93,24 +95,12 @@ model Permission {
 
 }
 
-model UserRole {
-  userId           String
-  roleId           String
-  assignedAt       DateTime        @default(now())
-  assignedBy       String?
-
-  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role             Role            @relation(fields: [roleId], references: [id], onDelete: Cascade)
-
-  @@id([userId, roleId])
-}
-
 model RolePermission {
   roleId            String
   permissionId      String
 
-  role              Role            @relation(fields: [roleId], references: [id])
-  permission        Permission      @relation(fields: [permissionId], references: [id])
+  role              Role            @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission        Permission      @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([roleId, permissionId])
 }

@@ -10,6 +10,5 @@ export async function getProfile(userId: string) {
   return {
     email: user.email,
     name: user.name,
-    role: user.role
   }
 }

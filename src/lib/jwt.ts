@@ -1,27 +1,25 @@
 import { config } from './config'
 import jwt from 'jsonwebtoken'
-import { Role } from '../generated/prisma/enums';
 import { logger } from './logger';
 
 const { ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET } = config;
 
 interface JwtPayload {
   sub: string,
-  role: Role,
   type: 'access' | 'refresh'
 }
 
-export function generateAccessToken(id: string, role: Role = Role.USER) {
+export function generateAccessToken(id: string) {
   return jwt.sign(
-    {sub: id, role, type: 'access'},
+    {sub: id, type: 'access'},
     ACCESS_TOKEN_SECRET,
     { expiresIn: '15m'}
   )
 }
 
-export function generateRefreshToken(id: string, role: Role = Role.USER) {
+export function generateRefreshToken(id: string) {
   return jwt.sign(
-    {sub: id, role, type: 'refresh'},
+    {sub: id, type: 'refresh'},
     REFRESH_TOKEN_SECRET,
     { expiresIn: '7d'}
   )

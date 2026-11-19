@@ -21,11 +21,20 @@ export async function register(data: RegisterInput) {
 
   const passwordHash = await hashPassword(password)
 
-  const newUser = await prisma.user.create({ data: { email: email.toLowerCase().trim(), name: name, passwordHash: passwordHash } })
+  const defaultRole = await prisma.role.findFirst({
+    where: { isDefault: true }
+  })
+
+  if (!defaultRole) {
+    logger.error(`No default role configured`)
+    throw new Error('No default role configured')
+  }
+
+  const newUser = await prisma.user.create({ data: { email: email.toLowerCase().trim(), name: name, passwordHash: passwordHash, roleId: defaultRole.id } })
 
   appEvents.emit(AUTH_EVENTS.USER_REGISTERED, { name: newUser.name} )
 
-  return { id: newUser.id, email: newUser.email, role: newUser.role }
+  return { id: newUser.id, email: newUser.email }
 }
 
 export async function loginUser(data: LoginInput) {
@@ -52,8 +61,8 @@ export async function loginUser(data: LoginInput) {
     throw new UnauthorizedError('Invalid Credentials')
   }
 
-  const accessToken = await generateAccessToken(user.id, user.role)
-  const refreshToken = await generateRefreshToken(user.id, user.role)
+  const accessToken = await generateAccessToken(user.id,)
+  const refreshToken = await generateRefreshToken(user.id)
 
   // Store refresh token hash (never store the raw token)
   const refreshTokenHAsh = createHash(refreshToken);
@@ -65,7 +74,7 @@ export async function loginUser(data: LoginInput) {
   return {
     accessToken,
     refreshToken,
-    user: { id: user.id, email: user.email, role: user.role }
+    user: { id: user.id, email: user.email }
   }
 }
 
@@ -89,8 +98,8 @@ export async function refreshToken(data: RefreshTokenInput) {
   await prisma.refreshToken.delete({ where: { token: hashRefreshToken } })
 
   // rotate the access and refreshToken - New ones
-  const newAccessToken = generateAccessToken(user.id, user.role)
-  const newRefreshToken = generateRefreshToken(user.id, user.role)
+  const newAccessToken = generateAccessToken(user.id)
+  const newRefreshToken = generateRefreshToken(user.id)
   const hashNewRefreshToken = createHash(newRefreshToken)
   // save the new refresh
   await prisma.refreshToken.create({
