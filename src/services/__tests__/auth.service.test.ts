@@ -86,7 +86,6 @@ describe('auth.service.login', () => {
 
     expect(result).toHaveProperty('accessToken');
     expect(result).toHaveProperty('refreshToken');
-    expect(result.user.email).toEqual('test@example.com');
   });
 
   it('it throws for wrong password', async () => {

@@ -74,7 +74,6 @@ export async function loginUser(data: LoginInput) {
   return {
     accessToken,
     refreshToken,
-    user: { id: user.id, email: user.email }
   }
 }
 
