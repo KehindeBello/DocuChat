@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import * as documentService  from "../services/document.service";
-import { CreateDocumentInput, ListDocumentInput } from "../validators/document.validator";
+import { CreateDocumentInput, DocumentParamsInput, ListDocumentInput } from "../validators/document.validator";
 
 export async function createDocument(req: Request, res: Response) {
   const userId = req.user.id
@@ -26,7 +26,7 @@ export async function getDocument(req: Request, res: Response) {
 
 export async function deleteDocument(req: Request, res: Response) {
   const userId = req.user.id
-  const documentId = req.params.documentId as string
+  const documentId = req.params.documentId as DocumentParamsInput['documentId']
   
   const data = await documentService.deleteDocument(userId, documentId);
   return res.status(200).json({ success: true, data })
