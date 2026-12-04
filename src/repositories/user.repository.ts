@@ -17,6 +17,7 @@ export const userRepository = {
     name: string,
     email: string,
     passwordHash: string;
+    roleId: string;
   }) {
     return prisma.user.create({ data })
   },
