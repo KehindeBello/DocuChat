@@ -19,7 +19,7 @@ export const listDocumentSchema = z.object({
 
 export const documentParamsSchema = z.object({ 
   params: z.object({ 
-    id: z.string().uuid('Invalid document ID'), 
+    documentId: z.cuid2('Invalid document ID'),
   }), 
 })
 
