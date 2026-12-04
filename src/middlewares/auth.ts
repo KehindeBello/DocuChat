@@ -1,11 +1,12 @@
-import { Request, Response, NextFunction, request } from "express";
+import { Request, Response, NextFunction } from "express";
 import { verifyAccessToken } from "../lib/jwt";
-import { Role } from "../generated/prisma/enums";
+import { ForbiddenError, UnauthorizedError } from "../lib/errors";
+import { getUserPermissions, getUserRole } from "../services/permission.service";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: { id: string, role: Role }
+      user: { id: string }
     }
   }
 }
@@ -15,40 +16,58 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   const headers = req.headers.authorization;
 
   if (!headers || !headers.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'No token provided' });
+    throw new UnauthorizedError('No token provided');
   }
 
   const token = headers.split(' ')[1];
   if (!token) {
-    return res.status(401).json({ error: 'No token provided' });
+    throw new UnauthorizedError('No token provided');
   }
 
+  let payload;
   try {
-    const payload = verifyAccessToken(token);
-    if(payload.type !== 'access') {
-      return res.status(401).json({ error: 'Invalid token type' })
-    }
-
-    // Attach user to request context
-    req.user = { id: payload.sub, role: payload.role }
-    next();
+    payload = verifyAccessToken(token);
   } catch {
-    return res.status(401).json({ error: 'Invalid token '})
+    throw new UnauthorizedError('Invalid token')
   }
-}
+  
+  if(payload.type !== 'access') {
+    throw new UnauthorizedError('Invalid token type')
+  }
+
+  // Attach user to request context
+  req.user = { id: payload.sub }
+  next();
+} 
 
 export function authorize(...allowedRules: string[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const userRole = req.user?.role;
+  return async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) throw new UnauthorizedError()
+
+    const userRole = await getUserRole(req.user.id)
 
     if (!userRole) {
-      return res.status(401).json({ error: 'Access Denied, No Role Provided'})
+      throw new UnauthorizedError('No role provided')
     }
 
     if (!allowedRules.includes(userRole)) {
-      return res.status(403).json({ error: 'Access Denied, Insufficent Permissions'})
+      throw new ForbiddenError('Insufficient Permissions')
     }
 
     next();
+  }
+}
+
+export function requirePermission(...requiredPermissions: string[]) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    
+    if (!req.user) throw new UnauthorizedError()
+
+    const userPermissions = await getUserPermissions(req.user.id);
+
+    const missing = requiredPermissions.filter(permission => !userPermissions.has(permission));
+    if (missing.length > 0) throw new ForbiddenError();
+
+    next()
   }
 }

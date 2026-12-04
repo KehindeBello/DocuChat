@@ -12,9 +12,10 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Role {
-  USER
-  ADMIN
+enum Tier {
+  FREE
+  PRO
+  ENTERPRISE
 }
 
 enum DocumentStatus {
@@ -29,14 +30,19 @@ model User {
   email           String           @unique
   passwordHash    String
   isActive        Boolean          @default(true)
-  role            Role             @default(USER)
+  tier            Tier             @default(FREE)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   deletedAt       DateTime? 
-  refreshTokens    RefreshToken[]
+  refreshTokens   RefreshToken[]
   documents       Document[]
+  roleId          String          
+  role            Role             @relation(fields: [roleId], references: [id])
+  usageLogs       UsageLog[]
 
   @@index([email])
+  @@index([tier])
+  @@index([roleId])
 }
 
 model RefreshToken {
@@ -55,6 +61,8 @@ model Document {
   url              String?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?
+  deletedBy        String?
 
   userId           String
   user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -63,3 +71,53 @@ model Document {
   @@index([status])
   @@index([userId, status])
 }
+
+model Role {
+  id               String          @id @default(cuid())
+  name             String          @unique
+  description      String?
+  isDefault        Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  users            User[]
+  rolePermissions  RolePermission[]
+}
+
+model Permission {
+  id               String          @id @default(cuid())
+  name             String          @unique
+  description      String?
+  resource         String
+  action           String
+  createdAt        DateTime        @default(now())
+
+  rolePermissions  RolePermission[]
+
+  @@unique([resource, action])
+
+}
+
+model RolePermission {
+  roleId            String
+  permissionId      String
+
+  role              Role            @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission        Permission      @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UsageLog {
+  id                String          @id @default(cuid())
+  action            String
+  tokens            Int             @default(0)
+  costUsd           Decimal         @default(0) @db.Decimal(10, 6)
+  metadata          Json?
+  createdAt         DateTime        @default(now())
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+
+} 
