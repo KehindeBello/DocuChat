@@ -60,6 +60,8 @@ model Document {
   url              String?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?
+  deletedBy        String?
 
   userId           String
   user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)

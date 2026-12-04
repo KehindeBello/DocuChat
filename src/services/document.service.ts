@@ -3,6 +3,7 @@ import prisma from "../lib/db";
 import { logger } from "../lib/logger";
 import { CreateDocumentInput, ListDocumentInput, DocumentParamsInput} from "../validators/document.validator";
 import { DocumentStatus } from "../generated/prisma/enums";
+import { NotFoundError } from "../lib/errors";
 
 export async function createDocument(userId: string, data: CreateDocumentInput) {
   const { title, content } = data
@@ -43,4 +44,38 @@ export async function listDocuemnt(userId: string, query: ListDocumentInput ) {
     }
   }
 
+}
+
+export async function getDocumentById(userId: string, documentId: string) {
+  const document = await prisma.document.findFirst({
+    where: { id: documentId, userId }
+  });
+
+  if (!document) {
+    throw new NotFoundError('Document not found')
+  };
+
+  return document;
+}
+
+export async function deleteDocument(userId: string, documentId: string) {
+  const document = await prisma.document.findUnique({ where: { id: documentId }})
+  
+  if (!document || document.deletedAt) {
+    throw new NotFoundError('Document not found')
+  }
+
+  if (document.userId !== userId) {
+    throw new NotFoundError('Document not found')
+  }
+
+  await prisma.document.update({
+    where: { id: document.id },
+    data: {
+      deletedAt: new Date(),
+      deletedBy: userId,
+    },
+  });
+
+  return;
 }

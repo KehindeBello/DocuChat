@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { validate } from "../middlewares/validate";
 import * as documentController from '../controllers/document.controller'
-import { authenticate, authorize } from "../middlewares/auth";
-import { createDocumentSchema, listDocumentSchema } from "../validators/document.validator";
-import { Role } from "../generated/prisma/enums";
+import { authenticate, requirePermission } from "../middlewares/auth";
+import { createDocumentSchema, listDocumentSchema, documentParamsSchema } from "../validators/document.validator";
+import { PERMISSIONS } from "../lib/permissions";
 
 const router = Router();
 router.use(authenticate);
@@ -58,7 +58,7 @@ router.use(authenticate);
  *       '401':
  *         description: Authentication is required
  */
-router.post('/', validate(createDocumentSchema), (req, res) => documentController.createDocument(req, res));
+router.post('/', requirePermission(PERMISSIONS.DOCUMENTS_CREATE), validate(createDocumentSchema), (req, res) => documentController.createDocument(req, res));
 
 /**
  * @swagger
@@ -149,5 +149,57 @@ router.post('/', validate(createDocumentSchema), (req, res) => documentControlle
  *         description: Authentication is required
  */
 router.get('/', validate(listDocumentSchema), (req, res) => documentController.listDocuemnt(req, res));
+
+/**
+ * @swagger
+ * /document/{documentId}:
+ *   get:
+ *     summary: Get a document
+ *     description: Returns a single document belonging to the authenticated user.
+ *     tags: [Documents]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: documentId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Document ID.
+ *     responses:
+ *       '200':
+ *         description: Document retrieved successfully
+ *       '401':
+ *         description: Authentication is required
+ *       '404':
+ *         description: Document not found
+ */
+router.get('/:documentId', requirePermission(PERMISSIONS.DOCUMENTS_READ), validate(documentParamsSchema), (req, res) => documentController.getDocument(req, res));
+
+/**
+ * @swagger
+ * /document/{documentId}:
+ *   delete:
+ *     summary: Delete a document
+ *     description: Soft deletes a document belonging to the authenticated user.
+ *     tags: [Documents]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: documentId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Document ID.
+ *     responses:
+ *       '200':
+ *         description: Document deleted successfully
+ *       '401':
+ *         description: Authentication is required
+ *       '404':
+ *         description: Document not found
+ */
+router.delete('/:documentId', requirePermission(PERMISSIONS.DOCUMENTS_DELETE), validate(documentParamsSchema), (req, res) => documentController.deleteDocument(req, res));
 
 export default router;
