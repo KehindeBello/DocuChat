@@ -38,6 +38,7 @@ model User {
   documents       Document[]
   roleId          String          
   role            Role             @relation(fields: [roleId], references: [id])
+  usageLogs       UsageLog[]
 
   @@index([email])
   @@index([tier])
@@ -106,3 +107,17 @@ model RolePermission {
 
   @@id([roleId, permissionId])
 }
+
+model UsageLog {
+  id                String          @id @default(cuid())
+  action            String
+  tokens            Int             @default(0)
+  costUsd           Decimal         @default(0) @db.Decimal(10, 6)
+  metadata          Json?
+  createdAt         DateTime        @default(now())
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+
+} 
