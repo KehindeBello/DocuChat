@@ -10,7 +10,10 @@ vi.mock('../../lib/db', () => ({
       findUnique: vi.fn(),
       create: vi.fn(),
     },
-    refreshToken: { 
+    role: {
+      findFirst: vi.fn(),
+    },
+    refreshToken: {
       create: vi.fn(),
       findUnique: vi.fn(), 
       delete: vi.fn(), 
@@ -30,6 +33,7 @@ describe('auth.service.register', () => {
 
   it('create a user with a hashed password', async () => {
     (prisma.user.findUnique as any).mockResolvedValue(null);
+    (prisma.role.findFirst as any).mockResolvedValue({ id: 'role-1', name: 'member', isDefault: true });
     (prisma.user.create as any).mockResolvedValue({
       id: 'uuid-1',
       name: 'test user',
@@ -48,7 +52,8 @@ describe('auth.service.register', () => {
       data: expect.objectContaining({
         email: 'test@example.com',
         name: 'Test Name',
-        passwordHash: expect.stringMatching(/^\$2[aby]\$/)
+        passwordHash: expect.stringMatching(/^\$2[aby]\$/),
+        roleId: 'role-1'
       })
     })
     expect(result).not.toHaveProperty('passwordHash');
