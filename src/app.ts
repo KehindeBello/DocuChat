@@ -8,7 +8,6 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './lib/swagger'; 
 import { errorHandler } from './middlewares/errorHandler';
 
-
 export const app = express();
 
 app.use(cors());
