@@ -46,6 +46,9 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      - name: Seed Database
+        run: npm run seed:dev
+
       - name: Run tests
         run: npm run test:coverage
 
