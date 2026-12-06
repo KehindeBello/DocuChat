@@ -13,7 +13,7 @@ export async function createConversation(userId: string, createConversationInput
 
   const conversation = await prisma.conversation.create({
     data: {
-      title: title || 'New Conversation',
+      title: title,
       documentId,
       userId
     }
@@ -41,7 +41,7 @@ export async function listConversation( userId:string, options: { page: number, 
 
   const [ conversations, total ] = await Promise.all ([
     prisma.conversation.findMany({
-      where: { userId },
+      where: { userId, deletedAt: null },
       orderBy: { updatedAt: 'desc'},
       skip: (page - 1) * limit,
       take: limit,
@@ -61,11 +61,8 @@ export async function listConversation( userId:string, options: { page: number, 
       },
     }),
 
-    prisma.conversation.count({ where: { userId }})
+    prisma.conversation.count({ where: { userId, deletedAt: null }})
   ]);
-
-  logger.info(`Conversations: ${JSON.stringify(conversations)}`);
-  logger.info(`Conversation count: ${total}`)
 
   const data = conversations.map(conv => ({
     id: conv.id,

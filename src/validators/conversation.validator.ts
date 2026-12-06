@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const createConversationSchema = z.object({
   body: z.object({ 
-    title: z.string().trim().min(1).max(200).default('New conversation').optional(), 
+    title: z.string().trim().min(1).max(200).default('New conversation'),
     documentId: z.cuid2(),
   }), 
 }); 
