@@ -48,7 +48,7 @@ export async function listDocuemnt(userId: string, query: ListDocumentInput ) {
 
 export async function getDocumentById(userId: string, documentId: string) {
   const document = await prisma.document.findFirst({
-    where: { id: documentId, userId }
+    where: { id: documentId, userId, deletedAt: null }
   });
 
   if (!document) {
