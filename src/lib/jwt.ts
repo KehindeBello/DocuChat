@@ -1,6 +1,6 @@
-import { config } from './config'
+import { config } from '../config/env'
 import jwt from 'jsonwebtoken'
-import { logger } from './logger';
+import { logger } from '../config/logger';
 
 const { ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET } = config;
 

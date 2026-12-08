@@ -1,11 +1,11 @@
 import express from 'express';
 import cors from 'cors'
 import helmet from 'helmet';
-import { config } from './lib/config'
+import { config } from './config/env'
 import './events';
 import router from './routes/index'
 import swaggerUi from 'swagger-ui-express'; 
-import { swaggerSpec } from './lib/swagger'; 
+import { swaggerSpec } from './config/swagger'; 
 import { errorHandler } from './middlewares/errorHandler';
 import './workers'
 import { bullBoardAdapter } from './config/bull-board';

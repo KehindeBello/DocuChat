@@ -1,5 +1,5 @@
-import { appEvents } from "../lib/events";
-import { logger } from "../lib/logger";
+import { appEvents } from "./emitter";
+import { logger } from "../config/logger";
 
 export const DOCUMENT_EVENTS = {
   DOCUMENT_CREATED: 'document:created',

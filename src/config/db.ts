@@ -1,4 +1,4 @@
-import { config } from "./config";
+import { config } from "../config/env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 

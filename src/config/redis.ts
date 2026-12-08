@@ -1,5 +1,5 @@
 import Redis from "ioredis";
-import { config } from "../lib/config";
+import { config } from "./env";
 
 const { REDIS_HOST, REDIS_PORT } = config
 

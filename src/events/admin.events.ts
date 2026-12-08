@@ -1,6 +1,6 @@
-import { appEvents } from "../lib/events";
-import prisma from "../lib/db";
-import { logger } from "../lib/logger";
+import { appEvents } from "./emitter";
+import prisma from "../config/db";
+import { logger } from "../config/logger";
 
 export const ADMIN_EVENTS = {
   ROLE_ASSIGNED: 'admin:role-assigned',

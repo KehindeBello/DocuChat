@@ -1,6 +1,6 @@
 import { Queue } from "bullmq";
-import { redisConenection } from "./connection";
-import { DOCUMENT_PROCESSING_JOB, DOCUMENT_PROCESSING_QUEUE } from "./queue.constants";
+import { redisConenection } from "../config/redis";
+import { DOCUMENT_PROCESSING_JOB, DOCUMENT_PROCESSING_QUEUE } from "../constants/queue";
 
 export type ProcessDocumentJob = {documentId: string, userId: string, queuedAt: number}
 export const documentQueue = new Queue<ProcessDocumentJob>(DOCUMENT_PROCESSING_QUEUE, {
@@ -23,4 +23,8 @@ export async function queueDocumentForProcessing(documentId: string, userId: str
     { jobId: documentId }
   );
   return job.id;
+}
+
+export async function getDocumentJob(documentId: string) {
+  return documentQueue.getJob(documentId);
 }

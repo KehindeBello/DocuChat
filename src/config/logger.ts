@@ -1,5 +1,5 @@
 import pino from 'pino';
-import { config } from './config';
+import { config } from '../config/env';
 
 const NODE_ENV = config.NODE_ENV
 export const logger = pino({

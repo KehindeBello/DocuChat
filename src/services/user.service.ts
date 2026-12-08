@@ -1,4 +1,4 @@
-import prisma from "../lib/db";
+import prisma from "../config/db";
 import { NotFoundError } from "../lib/errors";
 
 export async function getProfile(userId: string) {

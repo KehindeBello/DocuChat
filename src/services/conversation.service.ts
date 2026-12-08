@@ -1,8 +1,8 @@
 //TODO: Create, list, sendMessage
 
-import prisma from "../lib/db";
+import prisma from "../config/db";
 import { NotFoundError } from "../lib/errors";
-import { logger } from "../lib/logger";
+import { logger } from "../config/logger";
 import { CreateConversationInput, SendMessageInput } from "../validators/conversation.validator";
 import { getDocumentById } from "./document.service";
 
