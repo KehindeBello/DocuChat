@@ -3,7 +3,7 @@ import { validate } from "../middlewares/validate";
 import * as conversationController from '../controllers/conversation.controller'
 import { authenticate, requirePermission } from "../middlewares/auth";
 import { createConversationSchema, listConversationSchema, sendMessageSchema } from "../validators/conversation.validator";
-import { PERMISSIONS } from "../lib/permissions";
+import { PERMISSIONS } from "../constants/permissions";
 
 const router = Router();
 router.use(authenticate);

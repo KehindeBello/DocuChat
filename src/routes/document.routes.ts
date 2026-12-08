@@ -3,7 +3,7 @@ import { validate } from "../middlewares/validate";
 import * as documentController from '../controllers/document.controller'
 import { authenticate, requirePermission } from "../middlewares/auth";
 import { createDocumentSchema, listDocumentSchema, documentParamsSchema } from "../validators/document.validator";
-import { PERMISSIONS } from "../lib/permissions";
+import { PERMISSIONS } from "../constants/permissions";
 
 const router = Router();
 router.use(authenticate);

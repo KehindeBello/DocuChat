@@ -1,7 +1,7 @@
-import { appEvents } from "../lib/events";
+import { appEvents } from "../events/emitter";
 import { ADMIN_EVENTS } from "../events/admin.events";
-import prisma from "../lib/db";
-import { logger } from "../lib/logger";
+import prisma from "../config/db";
+import { logger } from "../config/logger";
 import { ConflictError, NotFoundError } from "../lib/errors";
 
 export async function listRoles() {

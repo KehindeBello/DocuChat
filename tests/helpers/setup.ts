@@ -1,4 +1,4 @@
-import prisma from '../../src/lib/db';
+import prisma from '../../src/config/db';
 import bcrypt from 'bcryptjs'
 
 export async function resetDatabase() {

@@ -1,4 +1,4 @@
-import prisma from '../src/lib/db';
+import prisma from '../src/config/db';
 import { UserUncheckedCreateInput } from '../src/generated/prisma/models';
 import { hashPassword } from '../src/lib/password'
 import {
@@ -7,7 +7,7 @@ import {
   ROLE_PERMISSIONS,
   type Permission,
   type RoleName,
-} from "../src/lib/permissions";
+} from "../src/constants/permissions";
 
 async function seed() {
   const users: Omit<UserUncheckedCreateInput, 'roleId'>[] = [

@@ -1,10 +1,10 @@
-import { appEvents } from "../lib/events";
+import { appEvents } from "../events/emitter";
 import { DOCUMENT_EVENTS } from "../events/document.events";
-import prisma from "../lib/db";
+import prisma from "../config/db";
 import { CreateDocumentInput, ListDocumentInput, DocumentParamsInput} from "../validators/document.validator";
 import { DocumentStatus } from "../generated/prisma/enums";
 import { NotFoundError } from "../lib/errors";
-import { documentQueue, queueDocumentForProcessing } from "../queues/document.queue";
+import { documentQueue, getDocumentJob, queueDocumentForProcessing } from "../queues/document.queue";
 
 export async function createDocument(userId: string, data: CreateDocumentInput) {
   const { title, content } = data
@@ -105,7 +105,7 @@ export async function processingStatus(userId: string, documentId: string) {
     throw new NotFoundError('Document not found')
   }
 
-  const job = await documentQueue.getJob(documentId);
+  const job = await getDocumentJob(documentId);
   return { 
     status: document.status,
     progress: job ? job.progress : null

@@ -1,7 +1,7 @@
 // Export a function that get users permissions and return it as a Set of String... 
 // Fetche userRole by userId, include permisssion relationship
 
-import prisma from "../lib/db";
+import prisma from "../config/db";
 
 export async function getUserRole(userId: string) {
   const user = await prisma.user.findUnique({

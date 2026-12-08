@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { redisConenection } from "./connection";
+import { redisConenection } from "../config/redis";
 
 export const DEAD_LETTER_QUEUE = 'dead-letter-queue';
 export const DEAD_LETTER_JOB= 'failed-job';

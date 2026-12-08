@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import prisma from "../../lib/db";
+import prisma from "../../config/db";
 import * as authService from '../auth.service'
 import { hashPassword } from '../../lib/password';
 
 // mock prima clinet
-vi.mock('../../lib/db', () => ({
+vi.mock('../../config/db', () => ({
   default: {
     user: {
       findUnique: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock('../../lib/db', () => ({
 }));
 
 // mock events
-vi.mock('../../lib/events', () => ({
+vi.mock('../../events/emitter', () => ({
   appEvents: { emit: vi.fn(), on: vi.fn() }
 }));
 

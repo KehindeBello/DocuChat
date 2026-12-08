@@ -1,8 +1,8 @@
 import { Worker, Job, UnrecoverableError } from "bullmq";
-import { redisConenection } from "../queues/connection";
-import prisma from "../lib/db";
-import { DOCUMENT_PROCESSING_QUEUE } from "../queues/queue.constants";
-import { logger } from "../lib/logger";
+import { redisConenection } from "../config/redis";
+import prisma from "../config/db";
+import { DOCUMENT_PROCESSING_QUEUE } from "../constants/queue";
+import { logger } from "../config/logger";
 import { getDocumentById, updateDocumentStatus } from "../services/document.service";
 import { DocumentStatus } from "../generated/prisma/enums";
 import { estimateTokens, splitIntoChunks } from "../lib/chunker";

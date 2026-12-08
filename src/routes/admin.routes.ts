@@ -3,7 +3,7 @@ import { validate } from "../middlewares/validate";
 import * as roleController from '../controllers/role.controller'
 import { authenticate, requirePermission } from "../middlewares/auth";
 import { assignRoleSchema, revokeRoleSchema } from "../validators/role.validator";
-import { PERMISSIONS } from "../lib/permissions";
+import { PERMISSIONS } from "../constants/permissions";
 
 const router = Router();
 router.use(authenticate, requirePermission(PERMISSIONS.ROLES_MANAGE));

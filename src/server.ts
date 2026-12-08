@@ -1,5 +1,5 @@
-import { config } from './lib/config';
-import { logger } from './lib/logger';
+import { config } from './config/env';
+import { logger } from './config/logger';
 import { app } from './app'
 
 const PORT = config.PORT;

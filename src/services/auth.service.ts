@@ -1,7 +1,7 @@
-import { appEvents } from "../lib/events";
+import { appEvents } from "../events/emitter";
 import { AUTH_EVENTS } from "../events/auth.events";
-import prisma from "../lib/db";
-import { logger } from "../lib/logger";
+import prisma from "../config/db";
+import { logger } from "../config/logger";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../lib/jwt";
 import { RegisterInput, LoginInput,  RefreshTokenInput } from "../validators/auth.validator";
