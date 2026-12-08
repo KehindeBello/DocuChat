@@ -2,6 +2,10 @@ import prisma from '../../src/lib/db';
 import bcrypt from 'bcryptjs'
 
 export async function resetDatabase() {
+  if (process.env.NODE_ENV !== 'test') {
+    throw new Error('resetDatabase can only run against the test database');
+  }
+
   await prisma.refreshToken.deleteMany();
   await prisma.user.deleteMany();
 }

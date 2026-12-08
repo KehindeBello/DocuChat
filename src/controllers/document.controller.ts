@@ -6,7 +6,7 @@ export async function createDocument(req: Request, res: Response) {
   const userId = req.user.id
 
   const data = await documentService.createDocument(userId, req.body as CreateDocumentInput)
-  return res.status(201).json({success: true, data})
+  return res.status(202).json({success: true, data})
 }
 
 export async function listDocuemnt(req: Request, res: Response) {
@@ -31,4 +31,12 @@ export async function deleteDocument(req: Request, res: Response) {
   const data = await documentService.deleteDocument(userId, documentId);
   return res.status(200).json({ success: true, data })
   
+}
+
+export async function getDocumentProcessingStatus(req: Request, res: Response) {
+  const userId = req.user.id
+  const documentId = req.params.documentId as DocumentParamsInput['documentId']
+
+  const data = await documentService.processingStatus(userId, documentId);
+  return res.status(200).json({ success: true, data});
 }
