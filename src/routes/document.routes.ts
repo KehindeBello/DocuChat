@@ -36,8 +36,8 @@ router.use(authenticate);
  *             title: Project notes
  *             content: Notes about the project...
  *     responses:
- *       '201':
- *         description: Document created successfully
+ *       '202':
+ *         description: Document accepted and queued for processing
  *         content:
  *           application/json:
  *             schema:
@@ -49,9 +49,17 @@ router.use(authenticate);
  *                 data:
  *                   type: object
  *                   properties:
- *                     id:
- *                       type: string
- *                     title:
+ *                     document:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         title:
+ *                           type: string
+ *                         status:
+ *                           type: string
+ *                           example: PENDING
+ *                     jobId:
  *                       type: string
  *       '400':
  *         description: Invalid document input
@@ -201,5 +209,49 @@ router.get('/:documentId', requirePermission(PERMISSIONS.DOCUMENTS_READ), valida
  *         description: Document not found
  */
 router.delete('/:documentId', requirePermission(PERMISSIONS.DOCUMENTS_DELETE), validate(documentParamsSchema), (req, res) => documentController.deleteDocument(req, res));
+
+/**
+ * @swagger
+ * /document/{documentId}/status:
+ *   get:
+ *     summary: Get a document's processing status
+ *     description: Returns the processing status of a document belonging to the authenticated user.
+ *     tags: [Documents]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: documentId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Document ID.
+ *     responses:
+ *       '200':
+ *         description: Processing status retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     status:
+ *                       type: string
+ *                       enum: [PENDING, PROCESSING, READY, FAILED]
+ *                     progress:
+ *                       type: number
+ *                       nullable: true
+ *                       example: 40
+ *       '401':
+ *         description: Authentication is required
+ *       '404':
+ *         description: Document not found
+ */
+router.get('/:documentId/status', requirePermission(PERMISSIONS.DOCUMENTS_READ), validate(documentParamsSchema), (req, res) => documentController.getDocumentProcessingStatus(req, res));
 
 export default router;

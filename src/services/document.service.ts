@@ -1,20 +1,22 @@
 import { appEvents } from "../lib/events";
+import { DOCUMENT_EVENTS } from "../events/document.events";
 import prisma from "../lib/db";
-import { logger } from "../lib/logger";
 import { CreateDocumentInput, ListDocumentInput, DocumentParamsInput} from "../validators/document.validator";
 import { DocumentStatus } from "../generated/prisma/enums";
 import { NotFoundError } from "../lib/errors";
+import { documentQueue, queueDocumentForProcessing } from "../queues/document.queue";
 
 export async function createDocument(userId: string, data: CreateDocumentInput) {
   const { title, content } = data
 
   const document = await prisma.document.create({
-    data: { title, content, status: DocumentStatus.READY, userId }
+    data: { title, content, status: DocumentStatus.PENDING, userId }
   })
 
-  logger.info(`Document ${title} succssfully created`);
+  const jobId = await queueDocumentForProcessing(document.id, userId)
+  appEvents.emit(DOCUMENT_EVENTS.DOCUMENT_CREATED, { documentId: document.id, userId, jobId })
 
-  return { id: document.id, title: document.title }
+  return { document: document, jobId }
   
 }
 
@@ -22,7 +24,7 @@ export async function listDocuemnt(userId: string, query: ListDocumentInput ) {
   const { page, limit, status } = query
 
   const skip = (page - 1) * limit;
-  const where = { userId, status: status ?? {} };
+  const where = { userId, status: status ?? {}, deletedAt: null };
 
   const documents = await prisma.document.findMany({ 
     where: where,
@@ -77,5 +79,35 @@ export async function deleteDocument(userId: string, documentId: string) {
     },
   });
 
+  appEvents.emit(DOCUMENT_EVENTS.DOCUMENT_DELETED, { documentId: document.id, userId })
+
   return;
+}
+
+export async function updateDocumentStatus(documentId:string, status: DocumentStatus) {
+  const document = await prisma.document.update({
+    where: { id: documentId },
+    data: { status }
+  });
+
+  appEvents.emit(DOCUMENT_EVENTS.DOCUMENT_STATUS_CHANGED, { documentId, status })
+
+  return document;
+}
+
+export async function processingStatus(userId: string, documentId: string) {
+  const document = await prisma.document.findUnique({
+    where: { id: documentId, userId, deletedAt: null },
+    select: { id: true, status: true }
+  })
+
+  if (!document) {
+    throw new NotFoundError('Document not found')
+  }
+
+  const job = await documentQueue.getJob(documentId);
+  return { 
+    status: document.status,
+    progress: job ? job.progress : null
+  }
 }
